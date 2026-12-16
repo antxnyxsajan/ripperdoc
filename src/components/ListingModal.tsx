@@ -2,6 +2,7 @@ import { Bookmark, Check, MapPin, PackagePlus, Send, ShieldCheck, X } from 'luci
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ScrapListing } from '../types/listing'
 import { CONDITION_META, formatCredits, formatUsd, formatWeight } from '../utils/formatters'
+import { resolvePublicAsset } from '../utils/assets'
 import { computeModalTransformOrigin } from '../utils/origin'
 import type { OriginPoint } from '../utils/origin'
 import { MagneticButton } from './ui/MagneticButton'
@@ -111,7 +112,7 @@ export function ListingModal({
           <div className="space-y-5 lg:col-span-6">
             <div className="relative overflow-hidden border border-[#1d222d] bg-[#08090c]">
               <img
-                src={listing.image}
+                src={resolvePublicAsset(listing.image)}
                 alt={listing.title}
                 className="aspect-[4/3] w-full object-cover"
               />

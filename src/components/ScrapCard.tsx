@@ -2,6 +2,7 @@ import { Bookmark, Check, PackagePlus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ScrapListing } from '../types/listing'
 import { CONDITION_META, formatCredits, formatUsd, formatWeight } from '../utils/formatters'
+import { resolvePublicAsset } from '../utils/assets'
 import { getElementOrigin } from '../utils/origin'
 import type { OriginPoint } from '../utils/origin'
 import { MagneticButton } from './ui/MagneticButton'
@@ -64,7 +65,7 @@ export function ScrapCard({
         {!imageLoaded && <div className="absolute inset-0 skeleton-shimmer" />}
         <img
           ref={imgRef}
-          src={listing.image}
+          src={resolvePublicAsset(listing.image)}
           alt={listing.title}
           loading="lazy"
           onLoad={() => setImageLoaded(true)}

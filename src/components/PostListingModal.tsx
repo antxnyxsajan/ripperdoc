@@ -4,6 +4,7 @@ import { CATEGORIES } from '../data/scrapListings'
 import type { SalvageCondition, ScrapCategory, ScrapListing } from '../types/listing'
 import { computeModalTransformOrigin } from '../utils/origin'
 import type { OriginPoint } from '../utils/origin'
+import { resolvePublicAsset } from '../utils/assets'
 import { MagneticButton } from './ui/MagneticButton'
 
 interface PostListingModalProps {
@@ -320,14 +321,13 @@ export function PostListingModal({
                         setCustomImageUrl('')
                       }}
                       title={preset.label}
-                      className={`group relative overflow-hidden border ${
-                        active
-                          ? 'border-[#fcee0a] ring-1 ring-[#fcee0a]'
-                          : 'border-[#252b38] opacity-75 hover:opacity-100'
-                      }`}
+                      className={`group relative overflow-hidden border ${active
+                        ? 'border-[#fcee0a] ring-1 ring-[#fcee0a]'
+                        : 'border-[#252b38] opacity-75 hover:opacity-100'
+                        }`}
                     >
                       <img
-                        src={preset.path}
+                        src={resolvePublicAsset(preset.path)}
                         alt={preset.label}
                         className="aspect-[4/3] w-full object-cover"
                       />

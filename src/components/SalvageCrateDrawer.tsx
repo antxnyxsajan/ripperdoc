@@ -2,6 +2,7 @@ import { CheckCircle2, Package, Trash2, Truck, X } from 'lucide-react'
 import { useState } from 'react'
 import type { ScrapListing } from '../types/listing'
 import { formatCredits, formatUsd, formatWeight } from '../utils/formatters'
+import { resolvePublicAsset } from '../utils/assets'
 import { HoldConfirmButton } from './ui/HoldConfirmButton'
 import { SquashToggle } from './ui/SquashToggle'
 
@@ -112,7 +113,7 @@ export function SalvageCrateDrawer({
                   className="flex gap-3 border border-[#222834] bg-[#12161f] p-3"
                 >
                   <img
-                    src={item.image}
+                    src={resolvePublicAsset(item.image)}
                     alt={item.title}
                     className="h-16 w-20 shrink-0 border border-[#252b38] object-cover"
                   />
