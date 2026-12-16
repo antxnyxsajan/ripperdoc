@@ -133,12 +133,23 @@
   animation: origin-pop 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.tab-pill-glide {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+  will-change: transform, width;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-squash,
   .animate-handoff,
   .animate-origin-pop,
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .tab-pill-glide {
     animation: none !important;
+    transition: none !important;
   }
 }
 
