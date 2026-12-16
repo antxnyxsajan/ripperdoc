@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="benchGlow" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#19202b"/>
+      <stop offset="65%" stop-color="#0d1016"/>
+      <stop offset="100%" stop-color="#07080b"/>
+    </radialGradient>
+    <linearGradient id="amberRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fcee0a" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="screenGlare" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111822"/>
+      <stop offset="50%" stop-color="#0c1118"/>
+      <stop offset="100%" stop-color="#07090d"/>
+    </linearGradient>
+    <pattern id="esdGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#1e2430" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Dark ESD Repair Mat Background -->
+  <rect width="800" height="600" fill="url(#benchGlow)"/>
+  <rect width="800" height="600" fill="url(#esdGrid)" opacity="0.55"/>
+
+  <!-- Top Screw Tray Slots -->
+  <rect x="40" y="24" width="720" height="44" rx="4" fill="#0e1219" stroke="#222836" stroke-width="2"/>
+  <g fill="#080a0e" stroke="#1f2532">
+    <rect x="56" y="32" width="52" height="28" rx="2"/>
+    <rect x="118" y="32" width="52" height="28" rx="2"/>
+    <rect x="180" y="32" width="52" height="28" rx="2"/>
+    <rect x="242" y="32" width="52" height="28" rx="2"/>
+  </g>
+  <circle cx="82" cy="46" r="3" fill="#8b95a8"/>
+  <circle cx="140" cy="44" r="2.5" fill="#8b95a8"/>
+  <circle cx="148" cy="49" r="2.5" fill="#8b95a8"/>
+
+  <!-- Laptop Display Lid (Tilted Back, Left Hinge Broken) -->
+  <g transform="translate(150 92)">
+    <polygon points="40,0 460,0 488,205 12,205" fill="#181c24" stroke="#303848" stroke-width="2.5"/>
+    <polygon points="56,16 444,16 468,190 32,190" fill="url(#screenGlare)" stroke="#232a38" stroke-width="1.5"/>
+    <!-- Bios terminal output on working IPS screen -->
+    <g fill="#00f0ff" opacity="0.82">
+      <rect x="64" y="40" width="120" height="5" rx="1"/>
+      <rect x="64" y="54" width="210" height="4" rx="1" opacity="0.6"/>
+      <rect x="64" y="66" width="175" height="4" rx="1" opacity="0.6"/>
+      <rect x="64" y="78" width="245" height="4" rx="1" opacity="0.45"/>
+      <rect x="64" y="96" width="90" height="5" rx="1" fill="#fcee0a"/>
+      <rect x="64" y="110" width="190" height="4" rx="1" opacity="0.5"/>
+      <rect x="64" y="122" width="140" height="4" rx="1" opacity="0.5"/>
+    </g>
+    <!-- Damaged Left Hinge Fracture -->
+    <rect x="18" y="192" width="44" height="18" rx="2" fill="#2c2426" stroke="#ff2a55" stroke-width="2"/>
+    <path d="M22 195 L38 208 M44 194 L56 206" stroke="#ff5a79" stroke-width="2"/>
+    <!-- Right Intact Hinge -->
+    <rect x="424" y="196" width="44" height="14" rx="2" fill="#2a3140" stroke="#48536a" stroke-width="1.5"/>
+  </g>
+
+  <!-- Laptop Base Chassis & Keyboard Deck -->
+  <g transform="translate(132 298)">
+    <polygon points="30,0 506,0 538,225 -2,225" fill="#151921" stroke="#343d4f" stroke-width="2.5"/>
+    <!-- Magnesium Rollcage Cutout (Lower Left Open) -->
+    <polygon points="44,14 492,14 504,116 32,116" fill="#0d1016" stroke="#252c3b" stroke-width="1.5"/>
+    <!-- Keycaps Grid -->
+    <g fill="#1d222d" stroke="#2d3546" stroke-width="1">
+      <rect x="50" y="22" width="38" height="14" rx="1.5"/><rect x="94" y="22" width="38" height="14" rx="1.5"/>
+      <rect x="138" y="22" width="38" height="14" rx="1.5"/><rect x="182" y="22" width="38" height="14" rx="1.5"/>
+      <rect x="226" y="22" width="38" height="14" rx="1.5"/><rect x="270" y="22" width="38" height="14" rx="1.5"/>
+      <rect x="314" y="22" width="38" height="14" rx="1.5"/><rect x="358" y="22" width="38" height="14" rx="1.5"/>
+      <rect x="402" y="22" width="38" height="14" rx="1.5"/><rect x="446" y="22" width="38" height="14" rx="1.5"/>
+
+      <rect x="48" y="42" width="42" height="16" rx="1.5"/><rect x="96" y="42" width="36" height="16" rx="1.5"/>
+      <rect x="138" y="42" width="36" height="16" rx="1.5"/><rect x="180" y="42" width="36" height="16" rx="1.5"/>
+      <rect x="222" y="42" width="36" height="16" rx="1.5"/><rect x="264" y="42" width="36" height="16" rx="1.5"/>
+      <rect x="306" y="42" width="36" height="16" rx="1.5"/><rect x="348" y="42" width="36" height="16" rx="1.5"/>
+      <rect x="390" y="42" width="36" height="16" rx="1.5"/><rect x="432" y="42" width="54" height="16" rx="1.5"/>
+
+      <rect x="46" y="64" width="48" height="16" rx="1.5"/><rect x="100" y="64" width="36" height="16" rx="1.5"/>
+      <rect x="142" y="64" width="36" height="16" rx="1.5"/><rect x="184" y="64" width="36" height="16" rx="1.5"/>
+      <rect x="226" y="64" width="36" height="16" rx="1.5"/><rect x="268" y="64" width="36" height="16" rx="1.5"/>
+      <rect x="310" y="64" width="36" height="16" rx="1.5"/><rect x="352" y="64" width="36" height="16" rx="1.5"/>
+      <rect x="394" y="64" width="36" height="16" rx="1.5"/><rect x="436" y="64" width="52" height="16" rx="1.5"/>
+
+      <rect x="44" y="86" width="58" height="16" rx="1.5"/><rect x="108" y="86" width="38" height="16" rx="1.5"/>
+      <rect x="152" y="86" width="168" height="16" rx="1.5"/><rect x="326" y="86" width="38" height="16" rx="1.5"/>
+      <rect x="370" y="86" width="38" height="16" rx="1.5"/><rect x="414" y="86" width="76" height="16" rx="1.5"/>
+    </g>
+    <!-- Red Trackpoint Nub -->
+    <circle cx="248" cy="57" r="6.5" fill="#ff2a55" stroke="#851128" stroke-width="1.5"/>
+
+    <!-- Exposed Palmrest Internal PCB Bay & Copper Heatpipe -->
+    <rect x="30" y="128" width="185" height="80" rx="2" fill="#0d261d" stroke="#225541" stroke-width="1.5"/>
+    <!-- SMD Chips & Traces -->
+    <rect x="48" y="144" width="34" height="34" rx="2" fill="#181c24" stroke="#475368"/>
+    <rect x="96" y="148" width="22" height="22" rx="1" fill="#181c24" stroke="#475368"/>
+    <rect x="132" y="142" width="64" height="24" rx="2" fill="#1c222e" stroke="#fcee0a" stroke-opacity="0.5"/>
+    <!-- Copper Ribbon Cable & Heatpipe -->
+    <path d="M180 185 C210 185, 210 140, 240 140" stroke="#ff8b42" stroke-width="5" stroke-linecap="round"/>
+    <rect x="218" y="132" width="128" height="74" rx="3" fill="#11151d" stroke="#272e3e" stroke-width="1.5"/>
+    <!-- Trackpad Buttons -->
+    <rect x="232" y="124" width="30" height="7" rx="1" fill="#232a38"/>
+    <rect x="267" y="124" width="30" height="7" rx="1" fill="#ff2a55" opacity="0.7"/>
+    <rect x="302" y="124" width="30" height="7" rx="1" fill="#232a38"/>
+
+    <!-- Empty M.2 SSD Bay -->
+    <rect x="364" y="130" width="136" height="76" rx="2" fill="#0b0e14" stroke="#252c3b" stroke-dasharray="4 3"/>
+    <rect x="372" y="152" width="16" height="32" fill="#c9a23f"/>
+    <circle cx="484" cy="168" r="4" fill="#3a4356"/>
+  </g>
+
+  <!-- Precision Screwdriver & Ribbon Cables on Bench -->
+  <g transform="translate(54 395) rotate(-18)">
+    <rect x="0" y="0" width="14" height="118" rx="4" fill="#222836" stroke="#3f4a61" stroke-width="1.5"/>
+    <rect x="3" y="18" width="8" height="22" rx="1" fill="#fcee0a" opacity="0.85"/>
+    <rect x="5.5" y="118" width="3" height="62" fill="#8b96aa"/>
+  </g>
+  <path d="M685 360 C725 385, 710 445, 745 480" stroke="#d97b38" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+  <rect x="650" y="492" width="80" height="46" rx="3" fill="#131822" stroke="url(#amberRim)" stroke-width="1.5"/>
+  <circle cx="670" cy="515" r="8" fill="#090c10" stroke="#00f0ff" stroke-opacity="0.5"/>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="crtGlow" cx="48%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#19212c"/>
+      <stop offset="65%" stop-color="#0b0e14"/>
+      <stop offset="100%" stop-color="#06070a"/>
+    </radialGradient>
+    <radialGradient id="tubeScreen" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#0d2a2f"/>
+      <stop offset="68%" stop-color="#07181c"/>
+      <stop offset="100%" stop-color="#040b0e"/>
+    </radialGradient>
+    <pattern id="scanlines" width="4" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="4" y2="0" stroke="#00f0ff" stroke-opacity="0.22" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="benchPattern" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" stroke="#1a202c" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Dark Bench Backdrop -->
+  <rect width="800" height="600" fill="url(#crtGlow)"/>
+  <rect width="800" height="600" fill="url(#benchPattern)" opacity="0.5"/>
+  <!-- Bench Surface Horizon -->
+  <rect x="0" y="455" width="800" height="145" fill="#0b0d12"/>
+  <line x1="0" y1="455" x2="800" y2="455" stroke="#222836" stroke-width="2"/>
+
+  <!-- BNC Coax Cable coiled on right -->
+  <path d="M605 425 C675 430, 725 465, 685 505 C645 545, 575 510, 625 475" stroke="#1e242e" stroke-width="11" stroke-linecap="round"/>
+  <path d="M605 425 C675 430, 725 465, 685 505 C645 545, 575 510, 625 475" stroke="#303848" stroke-width="2" stroke-linecap="round"/>
+  <rect x="615" y="466" width="22" height="12" rx="2" fill="#8b95a8"/>
+
+  <!-- Monitor Depth Chassis (3D Right Side) -->
+  <polygon points="565,108 645,148 645,456 565,492" fill="#1b2029" stroke="#31394a" stroke-width="2"/>
+  <!-- Side Ventilation Louvers -->
+  <g stroke="#0e1218" stroke-width="4" stroke-linecap="round">
+    <line x1="585" y1="168" x2="626" y2="186"/>
+    <line x1="585" y1="184" x2="626" y2="202"/>
+    <line x1="585" y1="200" x2="626" y2="218"/>
+    <line x1="585" y1="216" x2="626" y2="234"/>
+    <line x1="585" y1="232" x2="626" y2="250"/>
+    <line x1="585" y1="248" x2="626" y2="266"/>
+  </g>
+  <!-- Top Handle / Recess -->
+  <polygon points="180,108 565,108 645,148 250,148" fill="#232935" stroke="#363f52" stroke-width="2"/>
+
+  <!-- Front Steel Bezel -->
+  <rect x="172" y="108" width="393" height="384" rx="8" fill="#272e3b" stroke="#424c61" stroke-width="2.5"/>
+  <!-- Inner Scuffed Frame -->
+  <rect x="194" y="130" width="349" height="288" rx="14" fill="#151922" stroke="#2f3748" stroke-width="2"/>
+
+  <!-- Curved CRT Glass Tube -->
+  <rect x="210" y="146" width="317" height="256" rx="26" fill="url(#tubeScreen)" stroke="#0e2930" stroke-width="3"/>
+  <rect x="210" y="146" width="317" height="256" rx="26" fill="url(#scanlines)"/>
+
+  <!-- Phosphor Waveform & Horizontal Hold Jitter Lines -->
+  <g stroke="#00f0ff" stroke-linecap="round">
+    <path d="M235 268 L280 268 L294 228 L310 302 L328 242 L344 282 L360 268 L502 268" stroke-width="2.5" opacity="0.9"/>
+    <line x1="228" y1="186" x2="508" y2="186" stroke="#fcee0a" stroke-width="2" stroke-dasharray="14 8 4 12" opacity="0.7"/>
+    <line x1="228" y1="348" x2="508" y2="348" stroke-width="1.5" stroke-dasharray="28 10" opacity="0.45"/>
+  </g>
+  <!-- CRT Glass Specular Reflection -->
+  <path d="M232 168 C295 162, 390 162, 470 170" stroke="#ffffff" stroke-opacity="0.12" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Bottom Front Control Panel -->
+  <rect x="194" y="428" width="349" height="48" rx="4" fill="#171b24" stroke="#2d3545" stroke-width="1.5"/>
+  <!-- Power LED & Switch -->
+  <rect x="212" y="443" width="22" height="18" rx="2" fill="#ff6b2b" stroke="#66270e" stroke-width="1.5"/>
+  <circle cx="248" cy="452" r="4" fill="#00f0ff"/>
+  <!-- Knobs: Brightness / Contrast / H-Hold / V-Hold -->
+  <g fill="#252c3a" stroke="#48536a" stroke-width="1.5">
+    <circle cx="315" cy="452" r="11"/>
+    <circle cx="358" cy="452" r="11"/>
+    <circle cx="401" cy="452" r="11"/>
+    <circle cx="444" cy="452" r="11"/>
+  </g>
+  <!-- Amber Indicator Line on H-Hold Knob -->
+  <line x1="401" y1="452" x2="408" y2="444" stroke="#fcee0a" stroke-width="2"/>
+  <line x1="315" y1="452" x2="315" y2="442" stroke="#00f0ff" stroke-width="2"/>
+  <line x1="358" y1="452" x2="350" y2="445" stroke="#00f0ff" stroke-width="2"/>
+
+  <!-- Exposed Rear Flyback & BNC Jacks (Bottom Left Prop Detail) -->
+  <g transform="translate(88 418)">
+    <rect x="0" y="0" width="66" height="54" rx="3" fill="#12161f" stroke="#2a3242" stroke-width="1.5"/>
+    <circle cx="20" cy="20" r="8" fill="#8b95a8" stroke="#303848" stroke-width="2"/>
+    <circle cx="46" cy="20" r="8" fill="#8b95a8" stroke="#303848" stroke-width="2"/>
+    <rect x="14" y="36" width="38" height="8" rx="1" fill="#fcee0a" opacity="0.7"/>
+  </g>
+</svg>
