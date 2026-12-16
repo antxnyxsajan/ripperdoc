@@ -61,6 +61,87 @@
   );
 }
 
+/* 1. Toggle Squash keyframes — tactile mechanical micro-switch feel */
+@keyframes toggle-squash {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.1, 0.88);
+  }
+  65% {
+    transform: scale(0.95, 1.05);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.animate-squash {
+  animation: toggle-squash 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 4. Skeleton shimmer & handoff fade */
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #11151d 0%,
+    #181e2a 45%,
+    #11151d 90%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.35s ease-in-out infinite;
+}
+
+@keyframes handoff-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-handoff {
+  animation: handoff-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 5. Origin-aware menu & modal entrance */
+@keyframes origin-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-origin-pop {
+  animation: origin-pop 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-squash,
+  .animate-handoff,
+  .animate-origin-pop,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+}
+
 /* Custom dark scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

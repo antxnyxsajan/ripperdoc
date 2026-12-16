@@ -1,9 +1,12 @@
 import { ArrowDownRight, Plus } from 'lucide-react'
+import { getElementOrigin } from '../utils/origin'
+import type { OriginPoint } from '../utils/origin'
+import { MagneticButton } from './ui/MagneticButton'
 
 interface HeroBannerProps {
   totalLots: number
   totalWeightKg: number
-  onOpenPostModal: () => void
+  onOpenPostModal: (origin: OriginPoint | null) => void
   onFilterCategory: (category: 'phones' | 'dvd-optics') => void
 }
 
@@ -37,14 +40,14 @@ export function HeroBanner({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
+          <MagneticButton
             type="button"
-            onClick={onOpenPostModal}
-            className="inline-flex items-center gap-2 bg-[#fcee0a] px-4 py-2.5 font-display text-xs font-bold uppercase tracking-wider text-[#08090c] clip-cyber-sm transition-transform hover:brightness-110"
+            onClick={(e) => onOpenPostModal(getElementOrigin(e.currentTarget))}
+            className="inline-flex items-center gap-2 bg-[#fcee0a] px-4 py-2.5 font-display text-xs font-bold uppercase tracking-wider text-[#08090c] clip-cyber-sm hover:brightness-110"
           >
             <Plus className="h-4 w-4 stroke-[2.5]" />
             <span>List Scrap Lot</span>
-          </button>
+          </MagneticButton>
 
           <button
             type="button"

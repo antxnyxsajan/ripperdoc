@@ -1,5 +1,7 @@
 import { CATEGORIES } from '../data/scrapListings'
 import type { SalvageCondition, ScrapCategory, SortOption } from '../types/listing'
+import { OriginMenu } from './ui/OriginMenu'
+import type { OriginMenuOption } from './ui/OriginMenu'
 
 interface FilterBarProps {
   selectedCategory: ScrapCategory | 'all'
@@ -11,6 +13,21 @@ interface FilterBarProps {
   onSortChange: (sort: SortOption) => void
   resultCount: number
 }
+
+const GRADE_OPTIONS: Array<OriginMenuOption<SalvageCondition | 'all'>> = [
+  { value: 'all', label: 'Grade: All' },
+  { value: 'POWERS_ON_FLAWED', label: 'Boot / Flawed' },
+  { value: 'PARTS_UNTESTED', label: 'Parts / Untested' },
+  { value: 'DEAD_METAL_YIELD', label: 'Dead / Metal Yield' },
+]
+
+const SORT_OPTIONS: Array<OriginMenuOption<SortOption>> = [
+  { value: 'newest', label: 'Sort: Newest' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'weight-desc', label: 'Heaviest Mass' },
+  { value: 'yield-desc', label: 'Est. Gold Yield' },
+]
 
 export function FilterBar({
   selectedCategory,
@@ -50,36 +67,27 @@ export function FilterBar({
           })}
         </div>
 
-        {/* Compact Grade + Sort Controls */}
+        {/* Origin-Aware Grade & Sort Menus */}
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="font-mono-tech text-[11px] text-[#697285]">
             {resultCount} {resultCount === 1 ? 'lot' : 'lots'}
           </span>
 
-          <select
+          <OriginMenu
             value={selectedCondition}
-            onChange={(e) => onSelectCondition(e.target.value as SalvageCondition | 'all')}
-            aria-label="Filter by salvage grade"
-            className="rounded-sm border border-[#1f2532] bg-[#0f1218] px-2.5 py-1.5 font-mono-tech text-xs text-[#d5dbe7] focus:border-[#fcee0a]/70 focus:outline-none"
-          >
-            <option value="all">All Grades</option>
-            <option value="POWERS_ON_FLAWED">Boot / Flawed</option>
-            <option value="PARTS_UNTESTED">Parts / Untested</option>
-            <option value="DEAD_METAL_YIELD">Dead / Metal Yield</option>
-          </select>
+            options={GRADE_OPTIONS}
+            onChange={onSelectCondition}
+            ariaLabel="Filter by salvage grade"
+            align="right"
+          />
 
-          <select
+          <OriginMenu
             value={sortBy}
-            onChange={(e) => onSortChange(e.target.value as SortOption)}
-            aria-label="Sort scrap listings"
-            className="rounded-sm border border-[#1f2532] bg-[#0f1218] px-2.5 py-1.5 font-mono-tech text-xs text-[#d5dbe7] focus:border-[#fcee0a]/70 focus:outline-none"
-          >
-            <option value="newest">Sort: Newest</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="weight-desc">Heaviest Mass</option>
-            <option value="yield-desc">Est. Gold Yield</option>
-          </select>
+            options={SORT_OPTIONS}
+            onChange={onSortChange}
+            ariaLabel="Sort scrap listings"
+            align="right"
+          />
         </div>
       </div>
     </section>

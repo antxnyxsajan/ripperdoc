@@ -2,6 +2,8 @@ import { CheckCircle2, Package, Trash2, Truck, X } from 'lucide-react'
 import { useState } from 'react'
 import type { ScrapListing } from '../types/listing'
 import { formatCredits, formatUsd, formatWeight } from '../utils/formatters'
+import { HoldConfirmButton } from './ui/HoldConfirmButton'
+import { SquashToggle } from './ui/SquashToggle'
 
 interface SalvageCrateDrawerProps {
   isOpen: boolean
@@ -75,7 +77,7 @@ export function SalvageCrateDrawer({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5">
           {manifestCode && (
-            <div className="mb-4 border border-emerald-400/50 bg-emerald-400/10 p-4">
+            <div className="animate-handoff mb-4 border border-emerald-400/50 bg-emerald-400/10 p-4">
               <div className="flex items-center gap-2 font-display text-sm font-bold text-emerald-300">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>MANIFEST TRANSMITTED</span>
@@ -162,9 +164,10 @@ export function SalvageCrateDrawer({
               </div>
             </div>
 
+            {/* Squash Dispatch Mode Toggles */}
             <div className="mb-3 grid grid-cols-2 gap-2">
-              <button
-                type="button"
+              <SquashToggle
+                active={dispatchMode === 'drone'}
                 onClick={() => setDispatchMode('drone')}
                 className={`border px-2.5 py-2 font-mono-tech text-[11px] transition-colors ${
                   dispatchMode === 'drone'
@@ -173,9 +176,9 @@ export function SalvageCrateDrawer({
                 }`}
               >
                 COURIER DRONE
-              </button>
-              <button
-                type="button"
+              </SquashToggle>
+              <SquashToggle
+                active={dispatchMode === 'locker'}
                 onClick={() => setDispatchMode('locker')}
                 className={`border px-2.5 py-2 font-mono-tech text-[11px] transition-colors ${
                   dispatchMode === 'locker'
@@ -184,7 +187,7 @@ export function SalvageCrateDrawer({
                 }`}
               >
                 DEAD-DROP LOCKER
-              </button>
+              </SquashToggle>
             </div>
 
             <div className="mb-4 flex items-baseline justify-between">
@@ -199,14 +202,16 @@ export function SalvageCrateDrawer({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCheckout}
-              className="flex w-full items-center justify-center gap-2 bg-[#fcee0a] py-3 font-display text-sm font-bold uppercase tracking-wider text-[#08090c] clip-cyber-sm transition-transform hover:brightness-110"
-            >
-              <Truck className="h-4 w-4" />
-              <span>TRANSMIT CLAIM MANIFEST</span>
-            </button>
+            {/* Hold-to-Confirm Primary Transmit CTA */}
+            <HoldConfirmButton
+              onConfirm={handleCheckout}
+              holdDurationMs={1100}
+              idleLabel="HOLD TO TRANSMIT MANIFEST"
+              holdingLabel="TRANSMITTING..."
+              fillClassName="bg-[#00f0ff]/45"
+              icon={<Truck className="h-4 w-4" />}
+              className="flex w-full items-center justify-center bg-[#fcee0a] py-3 font-display text-sm font-bold uppercase tracking-wider text-[#08090c] clip-cyber-sm hover:brightness-105"
+            />
           </div>
         )}
       </aside>

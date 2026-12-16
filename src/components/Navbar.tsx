@@ -1,4 +1,8 @@
 import { Bookmark, Cpu, Package, Plus, Search, X } from 'lucide-react'
+import { getElementOrigin } from '../utils/origin'
+import type { OriginPoint } from '../utils/origin'
+import { MagneticButton } from './ui/MagneticButton'
+import { SquashToggle } from './ui/SquashToggle'
 
 interface NavbarProps {
   searchQuery: string
@@ -8,7 +12,7 @@ interface NavbarProps {
   showSavedOnly: boolean
   onToggleSavedOnly: () => void
   onOpenCrate: () => void
-  onOpenPostModal: () => void
+  onOpenPostModal: (origin: OriginPoint | null) => void
 }
 
 export function Navbar({
@@ -25,7 +29,7 @@ export function Navbar({
     <header className="sticky top-0 z-40 border-b border-[#1d222d] bg-[#08090c]/92 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         {/* Brand */}
-        <a href="#" className="flex items-center gap-3 group">
+        <a href="#" className="group flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center border border-[#fcee0a]/60 bg-[#fcee0a]/10 clip-cyber-sm">
             <Cpu className="h-4.5 w-4.5 text-[#fcee0a]" />
           </div>
@@ -65,13 +69,11 @@ export function Navbar({
 
         {/* Actions */}
         <div className="order-2 flex items-center gap-2.5 md:order-3">
-          <button
-            type="button"
+          <SquashToggle
+            active={showSavedOnly}
             onClick={onToggleSavedOnly}
             className={`inline-flex items-center gap-1.5 px-2.5 py-2 font-mono-tech text-xs transition-colors ${
-              showSavedOnly
-                ? 'text-[#00f0ff]'
-                : 'text-[#8d96a8] hover:text-white'
+              showSavedOnly ? 'text-[#00f0ff]' : 'text-[#8d96a8] hover:text-white'
             }`}
           >
             <Bookmark className={`h-4 w-4 ${showSavedOnly ? 'fill-current' : ''}`} />
@@ -79,7 +81,7 @@ export function Navbar({
             {savedCount > 0 && (
               <span className="font-mono-tech text-[11px] text-[#00f0ff]">({savedCount})</span>
             )}
-          </button>
+          </SquashToggle>
 
           <button
             type="button"
@@ -88,17 +90,17 @@ export function Navbar({
           >
             <Package className="h-4 w-4 text-[#00f0ff]" />
             <span className="hidden sm:inline">Crate</span>
-            <span className="text-[#00f0ff] font-bold">{crateCount}</span>
+            <span className="font-bold text-[#00f0ff]">{crateCount}</span>
           </button>
 
-          <button
+          <MagneticButton
             type="button"
-            onClick={onOpenPostModal}
-            className="inline-flex items-center gap-1.5 bg-[#fcee0a] px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#08090c] clip-cyber-sm transition-transform hover:brightness-110 active:scale-[0.98]"
+            onClick={(e) => onOpenPostModal(getElementOrigin(e.currentTarget))}
+            className="inline-flex items-center gap-1.5 bg-[#fcee0a] px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#08090c] clip-cyber-sm hover:brightness-110 active:scale-[0.98]"
           >
             <Plus className="h-4 w-4 stroke-[2.5]" />
             <span>Post Scrap</span>
-          </button>
+          </MagneticButton>
         </div>
       </div>
     </header>

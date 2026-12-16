@@ -1,10 +1,14 @@
 import { ImagePlus, Plus, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CATEGORIES } from '../data/scrapListings'
 import type { SalvageCondition, ScrapCategory, ScrapListing } from '../types/listing'
+import { computeModalTransformOrigin } from '../utils/origin'
+import type { OriginPoint } from '../utils/origin'
+import { MagneticButton } from './ui/MagneticButton'
 
 interface PostListingModalProps {
   isOpen: boolean
+  origin: OriginPoint | null
   onClose: () => void
   onCreateListing: (listing: ScrapListing) => void
 }
@@ -22,7 +26,12 @@ const IMAGE_PRESETS = [
   { label: 'Portable CD & Handheld', path: '/images/scrap-walkman-handheld.jpg' },
 ]
 
-export function PostListingModal({ isOpen, onClose, onCreateListing }: PostListingModalProps) {
+export function PostListingModal({
+  isOpen,
+  origin,
+  onClose,
+  onCreateListing,
+}: PostListingModalProps) {
   const [title, setTitle] = useState('')
   const [subtitle, setSubtitle] = useState('')
   const [category, setCategory] = useState<ScrapCategory>('phones')
@@ -37,6 +46,23 @@ export function PostListingModal({ isOpen, onClose, onCreateListing }: PostListi
   const [selectedImage, setSelectedImage] = useState(IMAGE_PRESETS[0].path)
   const [customImageUrl, setCustomImageUrl] = useState('')
   const [error, setError] = useState('')
+  const [transformOrigin, setTransformOrigin] = useState('center center')
+
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    if (!isOpen) return
+    setTransformOrigin(computeModalTransformOrigin(origin, panelRef.current))
+  }, [isOpen, origin])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleEsc)
+    return () => document.removeEventListener('keydown', handleEsc)
+  }, [isOpen, onClose])
 
   if (!isOpen) return null
 
@@ -107,7 +133,9 @@ export function PostListingModal({ isOpen, onClose, onCreateListing }: PostListi
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto border border-[#2d3444] bg-[#0e1117]"
+        ref={panelRef}
+        style={{ transformOrigin }}
+        className="animate-origin-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto border border-[#2d3444] bg-[#0e1117]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -338,13 +366,13 @@ export function PostListingModal({ isOpen, onClose, onCreateListing }: PostListi
             >
               CANCEL
             </button>
-            <button
+            <MagneticButton
               type="submit"
               className="inline-flex items-center gap-1.5 bg-[#fcee0a] px-5 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#08090c] clip-cyber-sm hover:brightness-110"
             >
               <Plus className="h-4 w-4 stroke-[2.5]" />
               <span>BROADCAST LISTING</span>
-            </button>
+            </MagneticButton>
           </div>
         </form>
       </div>

@@ -1,12 +1,17 @@
-import { Bookmark, Check, MapPin, PackagePlus, ShieldCheck, Star } from 'lucide-react'
+import { Bookmark, Check, PackagePlus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import type { ScrapListing } from '../types/listing'
 import { CONDITION_META, formatCredits, formatUsd, formatWeight } from '../utils/formatters'
+import { getElementOrigin } from '../utils/origin'
+import type { OriginPoint } from '../utils/origin'
+import { MagneticButton } from './ui/MagneticButton'
+import { SquashToggle } from './ui/SquashToggle'
 
 interface ScrapCardProps {
   listing: ScrapListing
   isSaved: boolean
   isInCrate: boolean
-  onInspect: (listing: ScrapListing) => void
+  onInspect: (listing: ScrapListing, origin: OriginPoint | null) => void
   onToggleSave: (id: string) => void
   onToggleCrate: (id: string) => void
 }
@@ -20,171 +25,145 @@ export function ScrapCard({
   onToggleCrate,
 }: ScrapCardProps) {
   const cond = CONDITION_META[listing.condition]
+  const [imageLoaded, setImageLoaded] = useState(false)
+  const [claimSquash, setClaimSquash] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null)
+  const firstClaimRender = useRef(true)
+
+  useEffect(() => {
+    if (imgRef.current?.complete) {
+      setImageLoaded(true)
+    }
+  }, [listing.image])
+
+  useEffect(() => {
+    if (firstClaimRender.current) {
+      firstClaimRender.current = false
+      return
+    }
+    setClaimSquash(true)
+    const timer = window.setTimeout(() => setClaimSquash(false), 260)
+    return () => window.clearTimeout(timer)
+  }, [isInCrate])
 
   return (
-    <article className="group relative flex flex-col border border-[#232834] bg-[#10131a] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#fcee0a]/65 hover:shadow-[0_10px_30px_-12px_rgba(252,238,10,0.16)]">
-      {/* Top chamfer indicator corner */}
-      <span className="pointer-events-none absolute top-0 left-0 h-2.5 w-2.5 border-t-2 border-l-2 border-[#fcee0a]/60 opacity-0 transition-opacity group-hover:opacity-100" />
-      <span className="pointer-events-none absolute right-0 bottom-0 h-2.5 w-2.5 border-r-2 border-b-2 border-[#00f0ff]/60 opacity-0 transition-opacity group-hover:opacity-100" />
-
-      {/* Image Header */}
+    <article className="animate-handoff group flex flex-col border border-[#1d222d] bg-[#0d1016] transition-colors duration-200 hover:border-[#fcee0a]/55">
+      {/* Image with Skeleton Handoff */}
       <div
         role="button"
         tabIndex={0}
-        onClick={() => onInspect(listing)}
+        onClick={(e) => onInspect(listing, getElementOrigin(e.currentTarget))}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
-            onInspect(listing)
+            onInspect(listing, getElementOrigin(e.currentTarget))
           }
         }}
-        className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-[#232834] bg-[#08090c] focus:outline-none"
+        className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden border-b border-[#1d222d] bg-[#08090c] focus:outline-none"
       >
+        {!imageLoaded && <div className="absolute inset-0 skeleton-shimmer" />}
         <img
+          ref={imgRef}
           src={listing.image}
           alt={listing.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          onLoad={() => setImageLoaded(true)}
+          onError={() => setImageLoaded(true)}
+          className={`h-full w-full object-cover transition-all duration-300 group-hover:scale-[1.03] ${
+            imageLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08090c] via-transparent to-[#08090c]/55" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1016]/75 via-transparent to-transparent" />
 
-        {/* Top Left Lot Tag */}
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-          <span className="border border-[#2b3242] bg-[#08090c]/88 px-2 py-0.5 font-mono-tech text-[10px] font-semibold tracking-wider text-[#fcee0a] backdrop-blur-sm">
-            LOT // {listing.lotCode}
-          </span>
-          {listing.featured && (
-            <span className="bg-[#fcee0a] px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#08090c]">
-              HOT
-            </span>
-          )}
-        </div>
+        {/* Single Clean Status Pill */}
+        <span
+          className={`absolute top-3 left-3 inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono-tech text-[10px] font-semibold backdrop-blur-md ${cond.badgeClass}`}
+        >
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{ backgroundColor: cond.dotColor }}
+          />
+          {cond.shortLabel}
+        </span>
 
-        {/* Top Right Bookmark Button */}
-        <button
-          type="button"
+        {/* Squash Bookmark Toggle */}
+        <SquashToggle
+          active={isSaved}
           onClick={(e) => {
             e.stopPropagation()
             onToggleSave(listing.id)
           }}
           aria-label={isSaved ? 'Remove bookmark' : 'Bookmark scrap lot'}
-          className={`absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center border backdrop-blur-sm transition-colors ${
+          className={`absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-sm bg-[#08090c]/75 backdrop-blur-sm transition-opacity ${
             isSaved
-              ? 'border-[#00f0ff] bg-[#00f0ff]/20 text-[#00f0ff]'
-              : 'border-[#2b3242] bg-[#08090c]/80 text-[#9ca5b7] hover:border-[#00f0ff] hover:text-white'
+              ? 'text-[#00f0ff] opacity-100'
+              : 'text-[#b4bccb] opacity-0 group-hover:opacity-100 hover:text-white'
           }`}
         >
           <Bookmark className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`} />
-        </button>
-
-        {/* Bottom Overlay Bar */}
-        <div className="absolute right-2.5 bottom-2.5 left-2.5 flex items-center justify-between gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono-tech text-[10px] font-semibold backdrop-blur-sm ${cond.badgeClass}`}
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: cond.dotColor }}
-            />
-            {cond.shortLabel}
-          </span>
-          <span className="border border-[#2b3242] bg-[#08090c]/88 px-2 py-0.5 font-mono-tech text-[10px] text-[#d5dbe7]">
-            {formatWeight(listing.weightKg)} · {listing.quantityLabel}
-          </span>
-        </div>
+        </SquashToggle>
       </div>
 
       {/* Body */}
       <div className="flex flex-1 flex-col p-4">
-        <div
-          onClick={() => onInspect(listing)}
-          className="cursor-pointer"
+        <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#6f788a]">
+          {listing.lotCode} · {formatWeight(listing.weightKg)} · {listing.quantityLabel}
+        </div>
+
+        <button
+          type="button"
+          onClick={(e) => onInspect(listing, getElementOrigin(e.currentTarget))}
+          className="mt-1.5 text-left focus:outline-none"
         >
-          <h3 className="font-display text-lg font-bold leading-snug text-white transition-colors group-hover:text-[#fcee0a]">
+          <h3 className="line-clamp-1 font-display text-[17px] font-bold text-white transition-colors group-hover:text-[#fcee0a]">
             {listing.title}
           </h3>
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#8d96a8]">
-            {listing.subtitle}
-          </p>
+          <p className="mt-1 line-clamp-1 text-xs text-[#8a93a6]">{listing.subtitle}</p>
+        </button>
+
+        <div className="mt-3 font-mono-tech text-[11px] text-[#697285]">
+          <span className="text-[#aeb6c6]">{listing.sellerHandle}</span> · {listing.sector}
         </div>
 
-        {/* Harvestable Parts Chips */}
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {listing.harvestableParts.slice(0, 3).map((part) => (
-            <span
-              key={part}
-              className="border border-[#222836] bg-[#151923] px-2 py-0.5 font-mono-tech text-[10px] text-[#b4bccb]"
-            >
-              {part}
+        {/* Footer */}
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#1a1f29] pt-3.5">
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-xl font-bold text-white">
+              {formatUsd(listing.priceUsd)}
             </span>
-          ))}
-        </div>
+            <span className="font-mono-tech text-[11px] text-[#00f0ff]">
+              {formatCredits(listing.priceUsd)}
+            </span>
+          </div>
 
-        {/* Seller + Sector Meta */}
-        <div className="mt-auto pt-4">
-          <div className="flex items-center justify-between border-t border-[#1c212c] pt-2.5 font-mono-tech text-[11px] text-[#7e8799]">
-            <span className="inline-flex items-center gap-1 truncate">
-              <span className="text-[#c5ccd9]">{listing.sellerHandle}</span>
-              {listing.verifiedSalvage && (
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#00f0ff]" />
+          <MagneticButton
+            type="button"
+            strength={4}
+            onClick={() => onToggleCrate(listing.id)}
+            className={`px-3.5 py-2 font-display text-xs font-bold uppercase tracking-wider clip-cyber-sm ${
+              isInCrate
+                ? 'border border-[#00f0ff]/70 bg-[#00f0ff]/12 text-[#00f0ff]'
+                : 'bg-[#fcee0a] text-[#08090c] hover:brightness-110'
+            }`}
+          >
+            <span
+              className={`inline-flex items-center gap-1.5 ${
+                claimSquash ? 'animate-squash' : ''
+              }`}
+            >
+              {isInCrate ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  <span>CLAIMED</span>
+                </>
+              ) : (
+                <>
+                  <PackagePlus className="h-3.5 w-3.5" />
+                  <span>CLAIM</span>
+                </>
               )}
             </span>
-            <span className="inline-flex items-center gap-1 text-[#fcee0a]">
-              <Star className="h-3 w-3 fill-current" />
-              {listing.sellerRating.toFixed(1)}%
-            </span>
-          </div>
-
-          <div className="mt-1 flex items-center justify-between font-mono-tech text-[10px] text-[#687182]">
-            <span className="inline-flex items-center gap-1 truncate">
-              <MapPin className="h-3 w-3 text-[#ff6b2b]" />
-              {listing.sector}
-            </span>
-            <span>{listing.postedAt}</span>
-          </div>
-
-          {/* Price + Action Footer */}
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#222834] pt-3">
-            <div>
-              <div className="font-display text-xl font-bold leading-none text-white">
-                {formatUsd(listing.priceUsd)}
-              </div>
-              <div className="mt-0.5 font-mono-tech text-[10px] text-[#00f0ff]">
-                // {formatCredits(listing.priceUsd)}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => onInspect(listing)}
-                className="border border-[#2a3140] bg-[#151923] px-2.5 py-2 font-mono-tech text-[11px] text-[#d0d6e3] transition-colors hover:border-white hover:text-white"
-              >
-                SCAN
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggleCrate(listing.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 font-display text-xs font-bold uppercase tracking-wider clip-cyber-sm transition-all ${
-                  isInCrate
-                    ? 'border border-[#00f0ff] bg-[#00f0ff]/15 text-[#00f0ff]'
-                    : 'bg-[#fcee0a] text-[#08090c] hover:brightness-110'
-                }`}
-              >
-                {isInCrate ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    <span>CLAIMED</span>
-                  </>
-                ) : (
-                  <>
-                    <PackagePlus className="h-3.5 w-3.5" />
-                    <span>CLAIM</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
+          </MagneticButton>
         </div>
       </div>
     </article>

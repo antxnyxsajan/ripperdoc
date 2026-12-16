@@ -1,5 +1,5 @@
 import { RotateCcw, SearchX } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FilterBar } from './components/FilterBar'
 import { Footer } from './components/Footer'
 import { HeroBanner } from './components/HeroBanner'
@@ -8,8 +8,10 @@ import { Navbar } from './components/Navbar'
 import { PostListingModal } from './components/PostListingModal'
 import { SalvageCrateDrawer } from './components/SalvageCrateDrawer'
 import { ScrapCard } from './components/ScrapCard'
+import { ScrapCardSkeleton } from './components/ScrapCardSkeleton'
 import { INITIAL_SCRAP_LISTINGS } from './data/scrapListings'
 import type { SalvageCondition, ScrapCategory, ScrapListing, SortOption } from './types/listing'
+import type { OriginPoint } from './utils/origin'
 
 const STORAGE_KEYS = {
   listings: 'ripperdoc_listings_v1',
@@ -41,13 +43,40 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<ScrapCategory | 'all'>('all')
   const [selectedCondition, setSelectedCondition] = useState<SalvageCondition | 'all'>('all')
-  const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [showSavedOnly, setShowSavedOnly] = useState(false)
   const [sortBy, setSortBy] = useState<SortOption>('newest')
 
+  const [isScanning, setIsScanning] = useState(true)
+  const scanTimerRef = useRef<number | null>(null)
+
   const [inspectedListing, setInspectedListing] = useState<ScrapListing | null>(null)
+  const [inspectOrigin, setInspectOrigin] = useState<OriginPoint | null>(null)
   const [isPostModalOpen, setIsPostModalOpen] = useState(false)
+  const [postOrigin, setPostOrigin] = useState<OriginPoint | null>(null)
   const [isCrateOpen, setIsCrateOpen] = useState(false)
+
+  const triggerSkeletonHandoff = useCallback((durationMs = 200) => {
+    if (scanTimerRef.current !== null) {
+      window.clearTimeout(scanTimerRef.current)
+    }
+    setIsScanning(true)
+    scanTimerRef.current = window.setTimeout(() => {
+      setIsScanning(false)
+      scanTimerRef.current = null
+    }, durationMs)
+  }, [])
+
+  useEffect(() => {
+    scanTimerRef.current = window.setTimeout(() => {
+      setIsScanning(false)
+      scanTimerRef.current = null
+    }, 260)
+    return () => {
+      if (scanTimerRef.current !== null) {
+        window.clearTimeout(scanTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.listings, JSON.stringify(listings))
@@ -74,7 +103,6 @@ export function App() {
     const filtered = listings.filter((item) => {
       if (selectedCategory !== 'all' && item.category !== selectedCategory) return false
       if (selectedCondition !== 'all' && item.condition !== selectedCondition) return false
-      if (verifiedOnly && !item.verifiedSalvage) return false
       if (showSavedOnly && !savedIds.includes(item.id)) return false
 
       if (q) {
@@ -113,7 +141,7 @@ export function App() {
         break
     }
     return sorted
-  }, [listings, searchQuery, selectedCategory, selectedCondition, verifiedOnly, showSavedOnly, savedIds, sortBy])
+  }, [listings, searchQuery, selectedCategory, selectedCondition, showSavedOnly, savedIds, sortBy])
 
   const crateItems = useMemo(
     () => listings.filter((item) => crateIds.includes(item.id)),
@@ -122,11 +150,6 @@ export function App() {
 
   const totalWeightKg = useMemo(
     () => listings.reduce((sum, item) => sum + item.weightKg, 0),
-    [listings],
-  )
-
-  const totalGoldGrams = useMemo(
-    () => listings.reduce((sum, item) => sum + item.goldYieldEstGrams, 0),
     [listings],
   )
 
@@ -144,15 +167,16 @@ export function App() {
     setSelectedCondition('all')
     setShowSavedOnly(false)
     setSearchQuery('')
+    triggerSkeletonHandoff(180)
   }
 
   const handleResetFilters = () => {
     setSearchQuery('')
     setSelectedCategory('all')
     setSelectedCondition('all')
-    setVerifiedOnly(false)
     setShowSavedOnly(false)
     setSortBy('newest')
+    triggerSkeletonHandoff(180)
   }
 
   const handleResetDemo = () => {
@@ -163,34 +187,35 @@ export function App() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#08090c] text-[#e6e8ee] cyber-grid-bg">
-      {/* Subtle fixed CRT scanlines overlay */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-30 opacity-[0.18] scanlines-overlay"
-      />
-
+    <div className="min-h-screen bg-[#08090c] text-[#e6e8ee] cyber-grid-bg">
       <Navbar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         crateCount={crateItems.length}
         savedCount={savedIds.length}
         showSavedOnly={showSavedOnly}
-        onToggleSavedOnly={() => setShowSavedOnly((prev) => !prev)}
+        onToggleSavedOnly={() => {
+          setShowSavedOnly((prev) => !prev)
+          triggerSkeletonHandoff(160)
+        }}
         onOpenCrate={() => setIsCrateOpen(true)}
-        onOpenPostModal={() => setIsPostModalOpen(true)}
-        onResetDemo={handleResetDemo}
-        totalLots={listings.length}
+        onOpenPostModal={(origin) => {
+          setPostOrigin(origin)
+          setIsPostModalOpen(true)
+        }}
       />
 
-      <main className="relative z-10">
+      <main>
         <HeroBanner
           totalLots={listings.length}
           totalWeightKg={totalWeightKg}
-          totalGoldGrams={totalGoldGrams}
-          onOpenPostModal={() => setIsPostModalOpen(true)}
+          onOpenPostModal={(origin) => {
+            setPostOrigin(origin)
+            setIsPostModalOpen(true)
+          }}
           onFilterCategory={(cat) => {
             setSelectedCategory(cat)
+            triggerSkeletonHandoff(180)
             const grid = document.getElementById('listings-grid')
             grid?.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }}
@@ -198,47 +223,64 @@ export function App() {
 
         <FilterBar
           selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
+          onSelectCategory={(cat) => {
+            setSelectedCategory(cat)
+            triggerSkeletonHandoff(180)
+          }}
           categoryCounts={categoryCounts}
           selectedCondition={selectedCondition}
-          onSelectCondition={setSelectedCondition}
-          verifiedOnly={verifiedOnly}
-          onToggleVerifiedOnly={() => setVerifiedOnly((prev) => !prev)}
+          onSelectCondition={(cond) => {
+            setSelectedCondition(cond)
+            triggerSkeletonHandoff(160)
+          }}
           sortBy={sortBy}
-          onSortChange={setSortBy}
+          onSortChange={(sort) => {
+            setSortBy(sort)
+            triggerSkeletonHandoff(160)
+          }}
           resultCount={filteredListings.length}
         />
 
-        {/* Listings Grid */}
+        {/* Listings Grid with Skeleton Handoff */}
         <section id="listings-grid" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          {filteredListings.length === 0 ? (
-            <div className="flex flex-col items-center justify-center border border-dashed border-[#272e3e] bg-[#0e1117]/80 px-6 py-16 text-center">
-              <SearchX className="mb-3 h-10 w-10 text-[#535c70]" />
-              <h2 className="font-display text-xl font-bold text-white">
-                NO SALVAGE LOTS MATCH CURRENT SCAN
+          {isScanning ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: Math.min(6, Math.max(3, filteredListings.length || 6)) }).map(
+                (_, idx) => (
+                  <ScrapCardSkeleton key={idx} />
+                ),
+              )}
+            </div>
+          ) : filteredListings.length === 0 ? (
+            <div className="animate-handoff flex flex-col items-center justify-center border border-dashed border-[#242b38] bg-[#0c0f15] px-6 py-16 text-center">
+              <SearchX className="mb-3 h-9 w-9 text-[#535c70]" />
+              <h2 className="font-display text-lg font-bold text-white">
+                NO SALVAGE LOTS MATCH CURRENT FILTER
               </h2>
               <p className="mt-1.5 max-w-md text-sm text-[#8d96a8]">
-                Adjust your category, condition grade, or search keywords to scan the full Sector-09
-                e-waste exchange.
+                Clear your search or reset category filters to browse all Sector-09 hardware lots.
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-5 inline-flex items-center gap-2 border border-[#fcee0a]/60 bg-[#fcee0a]/10 px-4 py-2 font-mono-tech text-xs font-semibold text-[#fcee0a] hover:bg-[#fcee0a] hover:text-[#08090c]"
+                className="mt-5 inline-flex items-center gap-2 bg-[#fcee0a] px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#08090c] clip-cyber-sm hover:brightness-110"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>RESET SCAN FILTERS</span>
+                <span>Reset Filters</span>
               </button>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredListings.map((listing) => (
                 <ScrapCard
                   key={listing.id}
                   listing={listing}
                   isSaved={savedIds.includes(listing.id)}
                   isInCrate={crateIds.includes(listing.id)}
-                  onInspect={setInspectedListing}
+                  onInspect={(item, origin) => {
+                    setInspectOrigin(origin)
+                    setInspectedListing(item)
+                  }}
                   onToggleSave={handleToggleSave}
                   onToggleCrate={handleToggleCrate}
                 />
@@ -248,10 +290,12 @@ export function App() {
         </section>
       </main>
 
-      <Footer />
+      <Footer onResetDemo={handleResetDemo} />
 
       <ListingModal
+        key={inspectedListing?.id ?? 'closed'}
         listing={inspectedListing}
+        origin={inspectOrigin}
         isSaved={inspectedListing ? savedIds.includes(inspectedListing.id) : false}
         isInCrate={inspectedListing ? crateIds.includes(inspectedListing.id) : false}
         onClose={() => setInspectedListing(null)}
@@ -261,6 +305,7 @@ export function App() {
 
       <PostListingModal
         isOpen={isPostModalOpen}
+        origin={postOrigin}
         onClose={() => setIsPostModalOpen(false)}
         onCreateListing={handleCreateListing}
       />
